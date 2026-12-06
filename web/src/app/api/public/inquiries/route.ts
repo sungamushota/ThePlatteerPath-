@@ -7,14 +7,63 @@ import { sendNewInquiryEmail } from '@/lib/email'
 export async function POST(request: Request) {
   try {
     const body = await request.json()
-    const { operatorSlug, ...formData } = body
+    const { operatorSlug, service_category, menu_type, ...formData } = body
 
-    // Validate form data
-    const validatedData = intakeFormSchema.parse(formData)
+    // For service-page inquiries (wedding, event, cooking_class),
+    // use lightweight validation. Legacy intake form uses full zod schema.
+    let firstName: string, lastName: string, email: string, phone: string
+    let eventDate: string, eventTime: string | undefined, guestCount: number
+    let locationAddress: string, eventType: string, serviceType: string
+    let dietaryRestrictions: string[] | undefined
+    let budgetRange: string | undefined
+    let referralSource: string
+    let additionalNotes: string | undefined
+
+    if (service_category) {
+      // Service page submission — minimal required fields
+      firstName = formData.firstName || ''
+      lastName = formData.lastName || ''
+      email = formData.email || ''
+      phone = formData.phone || ''
+      eventDate = formData.eventDate || ''
+      eventTime = formData.eventTime
+      guestCount = Number(formData.guestCount) || 0
+      locationAddress = formData.locationAddress || ''
+      eventType = formData.eventType || service_category
+      serviceType = formData.serviceType || 'full_service'
+      dietaryRestrictions = formData.dietaryRestrictions
+      budgetRange = formData.budgetRange
+      referralSource = formData.referralSource || 'website'
+      additionalNotes = formData.additionalNotes
+
+      // Basic validation
+      if (!firstName || !lastName || !email) {
+        return NextResponse.json(
+          { error: 'Name and email are required' },
+          { status: 400 }
+        )
+      }
+    } else {
+      // Legacy intake form — full zod validation
+      const validatedData = intakeFormSchema.parse(formData)
+      firstName = validatedData.firstName
+      lastName = validatedData.lastName
+      email = validatedData.email
+      phone = validatedData.phone
+      eventDate = validatedData.eventDate
+      eventTime = validatedData.eventTime
+      guestCount = validatedData.guestCount
+      locationAddress = validatedData.locationAddress
+      eventType = validatedData.eventType
+      serviceType = validatedData.serviceType
+      dietaryRestrictions = validatedData.dietaryRestrictions
+      budgetRange = validatedData.budgetRange
+      referralSource = validatedData.referralSource
+      additionalNotes = validatedData.additionalNotes
+    }
 
     const cookieStore = await cookies()
 
-    // Create untyped client for public API
     const supabase = createServerClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -59,7 +108,7 @@ export async function POST(request: Request) {
       .from('clients')
       .select('id')
       .eq('operator_id', operatorId)
-      .eq('email', validatedData.email)
+      .eq('email', email)
       .maybeSingle()
 
     if (existingClient) {
@@ -72,11 +121,11 @@ export async function POST(request: Request) {
         .from('clients')
         .insert({
           operator_id: operatorId,
-          name: `${validatedData.firstName} ${validatedData.lastName}`,
-          email: validatedData.email,
-          phone: validatedData.phone,
-          source: validatedData.referralSource,
-          dietary_restrictions: validatedData.dietaryRestrictions,
+          name: `${firstName} ${lastName}`,
+          email,
+          phone,
+          source: referralSource,
+          dietary_restrictions: dietaryRestrictions,
         })
         .select('id')
         .single()
@@ -92,32 +141,38 @@ export async function POST(request: Request) {
       clientId = (newClient as { id: string }).id
     } else {
       // Update existing client with any new dietary restrictions
-      await supabase
-        .from('clients')
-        .update({
-          dietary_restrictions: validatedData.dietaryRestrictions,
-        })
-        .eq('id', clientId)
+      if (dietaryRestrictions && dietaryRestrictions.length > 0) {
+        await supabase
+          .from('clients')
+          .update({ dietary_restrictions: dietaryRestrictions })
+          .eq('id', clientId)
+      }
     }
 
     // Create inquiry
+    const inquiryData: Record<string, unknown> = {
+      operator_id: operatorId,
+      client_id: clientId,
+      status: 'new',
+      event_type: eventType,
+      service_type: serviceType,
+      referral_source: referralSource,
+      additional_notes: additionalNotes || null,
+      service_category: service_category || null,
+      menu_type: menu_type || null,
+    }
+
+    // Only include event fields if they have values
+    if (eventDate) inquiryData.event_date = eventDate
+    if (eventTime) inquiryData.event_time = eventTime
+    if (guestCount > 0) inquiryData.guest_count = guestCount
+    if (locationAddress) inquiryData.location_address = locationAddress
+    if (budgetRange) inquiryData.budget_range = budgetRange
+    if (dietaryRestrictions) inquiryData.dietary_restrictions = dietaryRestrictions
+
     const { data: inquiry, error: inquiryError } = await supabase
       .from('inquiries')
-      .insert({
-        operator_id: operatorId,
-        client_id: clientId,
-        status: 'new',
-        event_type: validatedData.eventType,
-        event_date: validatedData.eventDate,
-        event_time: validatedData.eventTime || null,
-        guest_count: validatedData.guestCount,
-        location_address: validatedData.locationAddress,
-        service_type: validatedData.serviceType,
-        budget_range: validatedData.budgetRange || null,
-        dietary_restrictions: validatedData.dietaryRestrictions,
-        referral_source: validatedData.referralSource,
-        additional_notes: validatedData.additionalNotes || null,
-      })
+      .insert(inquiryData)
       .select('id')
       .single()
 
@@ -134,10 +189,10 @@ export async function POST(request: Request) {
     await sendNewInquiryEmail({
       operatorEmail: op.email,
       operatorName: op.business_name,
-      clientName: `${validatedData.firstName} ${validatedData.lastName}`,
-      eventDate: validatedData.eventDate,
-      guestCount: validatedData.guestCount,
-      eventType: validatedData.eventType,
+      clientName: `${firstName} ${lastName}`,
+      eventDate: eventDate || 'TBD',
+      guestCount: guestCount || 0,
+      eventType: eventType,
       inquiryId: (inquiry as { id: string }).id,
     })
 

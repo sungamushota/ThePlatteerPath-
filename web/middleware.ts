@@ -15,6 +15,6 @@ export const config = {
      * - public files (images, etc.)
      * - api routes that don't need auth
      */
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$|api/public|api/webhooks).*)',
+    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|html)$|api/public|api/webhooks|sites/).*)',
   ],
 }

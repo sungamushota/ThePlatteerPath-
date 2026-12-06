@@ -1208,3 +1208,86 @@ The one number that matters most: At least 5 of 10 operators must have explicitl
 
 ---
 
+## [PHASE 3 v2] customer-empath - 2026-05-01 00:00
+
+**Prompt:** You are running Phase 3 (CUSTOMER REALITY) for a new round of the 6-phase discussion about adding a menu + ordering system to ThePlatterPath catering platform. CONTEXT: ThePlatterPath is a LIVE SaaS for small catering operators. The MVP covers inquiry intake → quote → deposit. The first customer (Heavenly Kitchen) is a mobile grazing cart operator who wants customers to browse her menu, select items, and order/pay directly. She currently takes ALL orders via Instagram DMs. Read the Phase 1 framing at docs/v2/phase-1-framing.md first. YOUR TASK: (1) Build updated personas for the ordering flow. Operator personas: Solo grazing cart operator; Growing caterer who does BOTH custom events AND standard menu orders; Event caterer who wants a menu page as portfolio but still wants custom quoting. End customer personas: Instagram follower who sees a story about a grazing box; Corporate admin who wants to order 3 platters for an office lunch; Someone planning a party who wants to browse before deciding between ordering vs requesting a custom quote. (2) Walk a real order through current workflow vs proposed. Current: Customer DMs on Instagram → operator replies with menu/prices → back-and-forth → customer agrees → Venmo/Zelle → customer pays → operator makes it → delivery/pickup. Proposed: Customer taps link → sees menu with photos and prices → adds to cart → Stripe checkout → operator notification → makes it → delivery/pickup. Map friction points in current flow and risks in proposed flow. (3) Top 5 pain points for the ordering use case specifically. (4) The critical UX question: when a customer lands on the operator's page, how do they know whether to order from the menu or submit an inquiry? How should these two paths be presented? (5) Rejection test: walk each persona through the proposed ordering flow. Write findings to docs/v2/phase-3-customer-reality.md.
+
+**Response:**
+
+### Operator Personas
+
+**Operator A — Heavenly Kitchen (solo grazing cart, live customer)**
+Solo mobile operator, 15-20 orders/week, Instagram-native, manages everything from phone. Takes all orders via DMs, pays via Venmo/CashApp. No searchable customer records. DM management is a hard capacity ceiling — she cannot scale past ~20 orders/week without the DM bottleneck outrunning her production capacity. The v1 inquiry form is the wrong product for her: it opens with event logistics before showing a menu, which sends ordering-intent customers straight back to DMs. Switch trigger: one link in her bio that replaces what DMs do now — show menu, let people pick, collect payment.
+
+**Operator B — Growing caterer, both flows**
+Does custom event catering (inquiry-based) AND standard platter/box orders (fixed-price, self-serve). Revenue $150K-$300K/year. Needs a unified dashboard where inquiries and orders coexist. Needs customer context to carry across both flows — if someone placed 3 orders in the past, she wants to see that when reviewing their custom event inquiry. Adoption risk: will only adopt the ordering flow if it does not touch the working inquiry flow. If ordering breaks inquiries, she rejects both.
+
+**Operator C — Event caterer, portfolio-only use case**
+Does weddings and corporate galas. Every order is custom-quoted. Does NOT want a cart — sees it as cheapening her brand. Wants a menu page as a visual catalog: photos, descriptions, no "Add to Cart." CTA routes to the inquiry form. Adoption risk: if ordering mode cannot be disabled and the menu page defaults to cart functionality, she will not use the feature at all.
+
+### End Customer Personas
+
+**Customer 1 — Instagram impulse buyer**
+24-35, sees a Reel or Story of a grazing board, taps the bio link expecting a menu and prices, wants to pay in under 3 minutes. Time tolerance: 3 minutes maximum before abandoning to DMs. Killed by: any form that leads with event logistics, account creation requirement, checkout longer than 3 screens, missing order confirmation email.
+
+**Customer 2 — Corporate admin ordering office platters**
+Needs itemized receipt for expense reimbursement. Orders 2-4 platters, possibly recurring monthly. Killed by: a one-line confirmation email with no itemization, a checkout that looks like a personal side project, no company name field. Becomes recurring revenue if the first order goes well.
+
+**Customer 3 — Party planner browsing before deciding**
+Researching options, not ready to commit. May need a standard order OR a custom quote depending on what the menu shows. Needs to browse the full menu before deciding which path fits her need. Killed by: being forced to choose "ordering vs. inquiry" before seeing the menu, finding a menu page with no inquiry path for custom requests.
+
+### Real Order: Current vs. Proposed
+
+**Current (Heavenly Kitchen today):**
+Customer sees Instagram post → taps bio link → lands on inquiry form → sees "what type of event is this?" → closes tab → DMs instead → operator replies when she sees it (minutes to hours) → back-and-forth about pricing, availability, dietary options (15-30 minutes elapsed) → verbal commitment → customer sends Venmo → no order record created, no confirmation email, no CRM entry. Repeat customer next month = unrecognized.
+
+**Proposed:**
+Customer taps bio link → lands on /order/heavenly-kitchen → sees menu with photos and prices immediately, no login → adds item to cart → checkout: name, phone, email, pickup/delivery, date, payment (3 screens) → Stripe Checkout → order confirmed → customer receives itemized confirmation email within 2 minutes → operator receives email + dashboard notification → order record created automatically with full customer details → CRM populated with no manual entry.
+
+**Friction in current flow:** DMs get buried; no formal confirmation creates customer anxiety and follow-up messages; Venmo/CashApp transactions have no order context; no customer database; DM management is a hard ceiling on volume; 20-45 minutes of operator attention per order.
+
+**Risks in proposed flow:** Menu page load speed — impulse buyers abandon on slow loads; delivery date logic — if available dates are not clearly indicated, customers DM to confirm; Stripe payment failures — operator must not be responsible for resolving these; order confirmation email quality — a poor template defeats the receipt use case for corporate admin; operator dashboard mobile experience — if she cannot read new orders from her phone, she misses them.
+
+### Top 5 Pain Points (Ordering Use Case)
+
+1. **Entry point sends customers away before they see the menu — Critical, every bio tap.** The bio link leads to an inquiry form that asks about events before showing a menu. Ordering-intent customers leave immediately. The fix is the entire v2 project.
+
+2. **Orders exist only in DMs — no record, no search, no history — High, every order.** No searchable customer database. Cannot identify repeat customers, top clients, or most popular items. The ordering system auto-creates a CRM record with every transaction.
+
+3. **Payment is informal, leaves no order record — High, every order.** Venmo/CashApp create no itemized record. No receipt for customer, no reconcilable record for operator. Stripe Checkout solves this: every payment creates an order record, both parties have a receipt.
+
+4. **DM management is a hard volume ceiling — High, worsens as business grows.** Each order requires 20-45 minutes of active DM management. Scaling from 20 to 40 orders/week doubles DM time she does not have. Ordering system removes the bottleneck entirely — orders arrive complete, no back-and-forth required.
+
+5. **No confirmation to customer creates anxiety and follow-up DMs — Medium, frequent.** Informal Venmo payment produces no confirmation. Customers send follow-up DMs to confirm. Automated order confirmation email with itemization eliminates this entirely.
+
+### The Critical UX Question: Two Paths on One Page
+
+Customers do not categorize themselves as "ordering vs. inquiring" customers. They arrive with intent: buy a specific thing, plan a large event, or browse to decide. The platform cannot force a binary choice before showing the menu.
+
+**Proposed structure for ordering-enabled operators:** The landing page IS the menu. Photos, prices, "Add to Cart" as the primary action. The inquiry path exists as a subordinate option — visible, findable, but not competing for attention. "Need custom catering? Request a quote" appears at the bottom of the page or in a nav element. Customers who want to order never have to see the inquiry path. Customers who want to inquire can find it without friction.
+
+**For portfolio-only operators (Operator C):** The landing page shows menu items with photos and descriptions but no cart. Single prominent CTA: "Request a custom quote." The ordering module is disabled at the operator level — this is a first-class setting, not a workaround.
+
+**Design principle:** The customer's intent should be served within 5 seconds of landing. They either see food they can buy (ordering intent satisfied), or they see a professional portfolio with a clear inquiry path (inquiry intent satisfied). They should not need to read copy, interpret UI affordances, or make a self-categorization choice before the page delivers value.
+
+### Rejection Tests
+
+**Operator A rejection:** Menu item upload takes more than 10 minutes. Order notifications require opening a desktop. Any customer DMs to ask "how do I order?" (signals checkout failure). Stripe fee structure not clearly disclosed. Absorption required without explanation.
+
+**Operator A adoption signal:** Wakes up Saturday to 4 completed paid orders she did not manage. Posts about it on Instagram.
+
+**Operator B rejection:** Inquiry and order dashboards are separate products with no unified view. Customer context does not carry across both flows. Ordering module changes behavior of the existing inquiry flow.
+
+**Operator C rejection:** Ordering mode cannot be disabled. Menu page defaults to cart. Her clients see "Add to Cart" and ask to self-checkout, which undermines her custom quoting position.
+
+**Customer 1 rejection:** Page does not show food photos immediately. Checkout requires account creation. More than 3 checkout screens. Date picker does not clearly indicate availability. Generic success page with no order summary.
+
+**Customer 2 rejection:** Confirmation email has no itemization. No company name field. Checkout experience looks unprofessional.
+
+**Customer 3 rejection:** Forced to choose ordering vs. inquiry before seeing the menu. Menu page has no inquiry path for custom requests. Inquiry form asks irrelevant event-logistics questions for a food purchase.
+
+### Synthesis
+
+The menu page is the product. Every persona lives or dies by the first 3 seconds of landing. Mobile performance is not optional — every customer is on a phone. The confirmation email is part of the product, not a cosmetic detail. "Portfolio vs. storefront" mode must be a first-class operator setting, not a workaround. Operator adoption is determined by the management experience (add item, see orders, mark fulfilled) — if that loop is clunky, the storefront link comes down regardless of how good the customer-facing page is.
+
+---

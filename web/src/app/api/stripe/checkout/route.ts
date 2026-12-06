@@ -1,10 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
 import { NextResponse } from 'next/server'
-import Stripe from 'stripe'
-
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: '2026-04-22.dahlia',
-})
 
 export async function POST(request: Request) {
   try {
@@ -70,31 +65,45 @@ export async function POST(request: Request) {
       .replace(/_/g, ' ')
       .replace(/\b\w/g, (c: string) => c.toUpperCase())
 
-    // Create Stripe Checkout Session
-    const session = await stripe.checkout.sessions.create({
-      payment_method_types: ['card'],
-      mode: 'payment',
-      customer_email: q.clients?.email || undefined,
-      metadata: {
-        quote_id: q.id,
-      },
-      line_items: [
-        {
-          price_data: {
-            currency: 'usd',
-            product_data: {
-              name: `Catering Deposit — ${q.operators.business_name}`,
-              description: `${eventType} for ${q.inquiries.guest_count} guests on ${new Date(q.inquiries.event_date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}`,
-            },
-            unit_amount: Math.round(q.deposit_amount * 100), // cents
-          },
-          quantity: 1,
-        },
-      ],
-      success_url: `${appUrl}/quotes/${q.id}?payment=success`,
-      cancel_url: `${appUrl}/quotes/${q.id}?payment=cancelled`,
+    const formattedDate = new Date(q.inquiries.event_date).toLocaleDateString('en-US', {
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric',
     })
 
+    // Create Stripe Checkout Session via HTTP (SDK fails in Cloudflare Workers)
+    const formData = new URLSearchParams()
+    formData.append('payment_method_types[]', 'card')
+    formData.append('mode', 'payment')
+    if (q.clients?.email) {
+      formData.append('customer_email', q.clients.email)
+    }
+    formData.append('metadata[quote_id]', q.id)
+    formData.append('line_items[0][price_data][currency]', 'usd')
+    formData.append('line_items[0][price_data][product_data][name]', `Catering Deposit — ${q.operators.business_name}`)
+    formData.append('line_items[0][price_data][product_data][description]', `${eventType} for ${q.inquiries.guest_count} guests on ${formattedDate}`)
+    formData.append('line_items[0][price_data][unit_amount]', String(Math.round(q.deposit_amount * 100)))
+    formData.append('line_items[0][quantity]', '1')
+    formData.append('success_url', `${appUrl}/quotes/${q.id}?payment=success`)
+    formData.append('cancel_url', `${appUrl}/quotes/${q.id}?payment=cancelled`)
+
+    const basicAuth = btoa(`${process.env.STRIPE_SECRET_KEY}:`)
+    const stripeRes = await fetch('https://api.stripe.com/v1/checkout/sessions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Basic ${basicAuth}`,
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: formData.toString(),
+    })
+
+    if (!stripeRes.ok) {
+      const errText = await stripeRes.text()
+      console.error('[Stripe/Checkout] Stripe HTTP error:', stripeRes.status, errText)
+      return NextResponse.json({ error: 'Failed to create Stripe session' }, { status: 500 })
+    }
+
+    const session = (await stripeRes.json()) as { url: string | null; id: string }
     return NextResponse.json({ url: session.url })
   } catch (err) {
     console.error('Error creating checkout session:', err)

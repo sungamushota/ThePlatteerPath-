@@ -16,6 +16,7 @@ interface Inquiry {
   guest_count: number
   event_type: string
   service_type: string
+  service_category: string | null
   status: string
   created_at: string
   clients: { name: string; phone: string }[] | { name: string; phone: string } | null
@@ -47,6 +48,7 @@ export default async function InquiriesPage({ searchParams }: PageProps) {
       guest_count,
       event_type,
       service_type,
+      service_category,
       status,
       created_at,
       clients (
@@ -241,6 +243,14 @@ export default async function InquiriesPage({ searchParams }: PageProps) {
                         <span>{inquiry.guest_count} guests</span>
                         <span className="text-stone-300">·</span>
                         <span>{formatEventType(inquiry.event_type)}</span>
+                        {inquiry.service_category && (
+                          <>
+                            <span className="text-stone-300">&middot;</span>
+                            <span className="rounded-full bg-gold-50 px-2 py-0.5 text-xs font-medium text-gold-700 ring-1 ring-gold-200">
+                              {formatEventType(inquiry.service_category)}
+                            </span>
+                          </>
+                        )}
                       </div>
                       <p className="mt-1 text-xs text-stone-400">
                         Received{' '}

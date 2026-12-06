@@ -65,7 +65,7 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center px-4">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden px-4">
       <div className="absolute inset-0 bg-gradient-to-br from-gold-50 via-cream to-gold-100/30" />
       <div className="pointer-events-none absolute top-20 right-20 h-[400px] w-[400px] rounded-full bg-gold-200/30 blur-[100px]" />
 

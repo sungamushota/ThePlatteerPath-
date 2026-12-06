@@ -5,18 +5,20 @@ import { Button } from '@/components/ui/button'
 import {
   Users,
   FileText,
-  Calendar,
+  ShoppingBag,
   DollarSign,
   ChevronRight,
-  Settings,
   ExternalLink,
+  Copy,
 } from 'lucide-react'
 import { CopyButton } from '@/components/ui/copy-button'
+import { DashboardNav } from '@/components/dashboard-nav'
 
 interface Operator {
   id: string
   business_name: string
   slug: string
+  ordering_enabled: boolean
 }
 
 interface Inquiry {
@@ -42,7 +44,7 @@ export default async function DashboardPage() {
 
   const { data: operatorData } = await supabase
     .from('operators')
-    .select('id, business_name, slug')
+    .select('id, business_name, slug, ordering_enabled')
     .eq('id', user.id)
     .single()
 
@@ -62,6 +64,12 @@ export default async function DashboardPage() {
     .from('clients')
     .select('*', { count: 'exact', head: true })
     .eq('operator_id', user.id)
+
+  const { count: activeOrdersCount } = await supabase
+    .from('orders')
+    .select('*', { count: 'exact', head: true })
+    .eq('operator_id', user.id)
+    .eq('status', 'confirmed')
 
   const { data: recentInquiriesData } = await supabase
     .from('inquiries')
@@ -84,7 +92,9 @@ export default async function DashboardPage() {
 
   const recentInquiries = (recentInquiriesData || []) as Inquiry[]
 
-  const bookingLink = `${process.env.NEXT_PUBLIC_APP_URL || 'https://theplatterpath.com'}/book/${operator.slug}`
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://theplatterpath.com'
+  const bookingLink = `${appUrl}/book/${operator.slug}`
+  const storefrontLink = `${appUrl}/order/${operator.slug}`
 
   const statCards = [
     {
@@ -97,6 +107,15 @@ export default async function DashboardPage() {
       href: '/inquiries?status=new',
     },
     {
+      label: 'Active Orders',
+      value: activeOrdersCount || 0,
+      icon: ShoppingBag,
+      bg: 'bg-emerald-50',
+      iconColor: 'text-emerald-600',
+      ring: 'hover:ring-emerald-100',
+      href: '/orders',
+    },
+    {
       label: 'Total Clients',
       value: totalClientsCount || 0,
       icon: Users,
@@ -104,15 +123,6 @@ export default async function DashboardPage() {
       iconColor: 'text-blue-600',
       ring: 'hover:ring-blue-100',
       href: '/clients',
-    },
-    {
-      label: 'Upcoming Events',
-      value: 0,
-      icon: Calendar,
-      bg: 'bg-emerald-50',
-      iconColor: 'text-emerald-600',
-      ring: 'hover:ring-emerald-100',
-      href: '#',
     },
     {
       label: 'Revenue This Month',
@@ -127,47 +137,7 @@ export default async function DashboardPage() {
 
   return (
     <div className="min-h-screen bg-cream">
-      {/* Header */}
-      <header className="sticky top-0 z-40 border-b border-stone-800 bg-stone-900/95 backdrop-blur-md shadow-lg">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
-          <div className="flex items-center gap-6">
-            <span className="font-display text-lg font-semibold tracking-tight text-white">
-              The PlatterPath
-            </span>
-            <div className="hidden items-center gap-1 sm:flex">
-              <Link href="/dashboard">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="bg-gold-500/20 text-gold-300 hover:bg-gold-500/30 hover:text-gold-200"
-                >
-                  Dashboard
-                </Button>
-              </Link>
-              <Link href="/inquiries">
-                <Button variant="ghost" size="sm" className="text-stone-300 hover:text-white hover:bg-stone-800">
-                  Inquiries
-                </Button>
-              </Link>
-              <Link href="/clients">
-                <Button variant="ghost" size="sm" className="text-stone-300 hover:text-white hover:bg-stone-800">
-                  Clients
-                </Button>
-              </Link>
-            </div>
-          </div>
-          <div className="flex items-center gap-3">
-            <span className="hidden text-sm text-stone-400 sm:inline">
-              {operator.business_name}
-            </span>
-            <Link href="/settings">
-              <Button variant="ghost" size="sm" className="text-stone-300 hover:text-white hover:bg-stone-800">
-                <Settings className="h-4 w-4" />
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </header>
+      <DashboardNav businessName={operator.business_name} />
 
       <main className="mx-auto max-w-7xl px-6 py-8">
         {/* Welcome */}
@@ -180,31 +150,77 @@ export default async function DashboardPage() {
           </p>
         </div>
 
-        {/* Booking Link Card */}
-        <div className="mb-8 rounded-2xl border border-gold-200 bg-gradient-to-r from-gold-50 to-gold-100 p-6 shadow-sm">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <h2 className="mb-1 font-display text-lg font-semibold text-gold-900">
-                Your Booking Link
-              </h2>
-              <p className="mb-4 text-sm text-gold-700/70">
-                Share this link to receive inquiries from clients
-              </p>
-              <div className="flex items-center gap-2">
-                <code className="truncate rounded-lg border border-gold-200/50 bg-white/80 px-4 py-2.5 font-mono text-sm text-gold-800 max-w-md">
-                  {bookingLink}
-                </code>
-                <CopyButton text={bookingLink} />
-              </div>
+        {/* Links Cards */}
+        <div className="mb-8 grid gap-4 sm:grid-cols-2">
+          {/* Booking Link */}
+          <div className="rounded-2xl border border-gold-200 bg-gradient-to-r from-gold-50 to-gold-100 p-5 shadow-sm">
+            <h2 className="mb-1 font-display text-base font-semibold text-gold-900">
+              Booking Link
+            </h2>
+            <p className="mb-3 text-xs text-gold-700/70">
+              Share to receive catering inquiries
+            </p>
+            <div className="flex items-center gap-2">
+              <code className="truncate rounded-lg border border-gold-200/50 bg-white/80 px-3 py-2 font-mono text-xs text-gold-800 flex-1">
+                {bookingLink}
+              </code>
+              <CopyButton text={bookingLink} />
+              <Link
+                href={`/book/${operator.slug}`}
+                target="_blank"
+                className="rounded-lg p-2 text-gold-600 hover:bg-gold-200/50"
+              >
+                <ExternalLink className="h-4 w-4" />
+              </Link>
             </div>
-            <Link
-              href={`/book/${operator.slug}`}
-              target="_blank"
-              className="hidden items-center gap-1.5 text-sm text-gold-600 transition-colors hover:text-gold-700 sm:inline-flex"
-            >
-              Preview
-              <ExternalLink className="h-3.5 w-3.5" />
-            </Link>
+          </div>
+
+          {/* Storefront Link */}
+          <div className={`rounded-2xl border p-5 shadow-sm ${
+            operator.ordering_enabled
+              ? 'border-emerald-200 bg-gradient-to-r from-emerald-50 to-emerald-100'
+              : 'border-stone-200 bg-gradient-to-r from-stone-50 to-stone-100'
+          }`}>
+            <div className="flex items-center gap-2 mb-1">
+              <h2 className={`font-display text-base font-semibold ${
+                operator.ordering_enabled ? 'text-emerald-900' : 'text-stone-700'
+              }`}>
+                Storefront Link
+              </h2>
+              {!operator.ordering_enabled && (
+                <span className="rounded-full bg-stone-200 px-2 py-0.5 text-xs text-stone-500">
+                  Off
+                </span>
+              )}
+            </div>
+            <p className={`mb-3 text-xs ${
+              operator.ordering_enabled ? 'text-emerald-700/70' : 'text-stone-500'
+            }`}>
+              {operator.ordering_enabled
+                ? 'Customers can order directly from your menu'
+                : 'Enable ordering in Settings to activate'}
+            </p>
+            <div className="flex items-center gap-2">
+              <code className={`truncate rounded-lg border px-3 py-2 font-mono text-xs flex-1 ${
+                operator.ordering_enabled
+                  ? 'border-emerald-200/50 bg-white/80 text-emerald-800'
+                  : 'border-stone-200/50 bg-white/80 text-stone-500'
+              }`}>
+                {storefrontLink}
+              </code>
+              <CopyButton text={storefrontLink} />
+              <Link
+                href={`/order/${operator.slug}`}
+                target="_blank"
+                className={`rounded-lg p-2 ${
+                  operator.ordering_enabled
+                    ? 'text-emerald-600 hover:bg-emerald-200/50'
+                    : 'text-stone-400 hover:bg-stone-200/50'
+                }`}
+              >
+                <ExternalLink className="h-4 w-4" />
+              </Link>
+            </div>
           </div>
         </div>
 

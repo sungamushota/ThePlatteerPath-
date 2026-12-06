@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Heavenly Kitchen - How It Works</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Inter', sans-serif; background: #f9fafb; color: #1f2937; padding: 1.5rem; max-width: 680px; margin: 0 auto; }
+
+  .hero { text-align: center; padding: 2rem 1rem; margin-bottom: 2rem; }
+  .hero h1 { font-size: 1.6rem; font-weight: 700; margin-bottom: 0.25rem; }
+  .hero p { color: #6b7280; font-size: 0.95rem; }
+
+  .card { background: white; border-radius: 1rem; padding: 1.5rem; margin-bottom: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+  .card h2 { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.75rem; }
+
+  /* Services grid */
+  .services { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .svc { border-radius: 0.75rem; padding: 1rem; text-align: center; }
+  .svc h3 { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.25rem; }
+  .svc p { font-size: 0.8rem; color: #6b7280; line-height: 1.4; }
+  .svc.pink { background: #fdf2f8; border: 1px solid #f9a8d4; }
+  .svc.blue { background: #eff6ff; border: 1px solid #93c5fd; }
+  .svc.grey { background: #f3f4f6; border: 1px solid #d1d5db; opacity: 0.5; }
+  .svc.green { background: #f0fdf4; border: 1px solid #86efac; }
+  .badge { display: inline-block; font-size: 0.65rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; padding: 0.15rem 0.5rem; border-radius: 1rem; margin-top: 0.4rem; }
+  .badge.y { background: #fef3c7; color: #92400e; }
+  .badge.g { background: #d1fae5; color: #065f46; }
+  .badge.r { background: #e5e7eb; color: #6b7280; }
+
+  /* Arrow */
+  .arrow { text-align: center; font-size: 1.5rem; color: #d1d5db; margin: 0.5rem 0; }
+
+  /* Simple list */
+  .simple-list { list-style: none; }
+  .simple-list li { padding: 0.5rem 0; border-bottom: 1px solid #f3f4f6; font-size: 0.9rem; display: flex; align-items: flex-start; gap: 0.5rem; }
+  .simple-list li:last-child { border-bottom: none; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; margin-top: 0.5rem; flex-shrink: 0; }
+  .dot.green { background: #22c55e; }
+  .dot.yellow { background: #eab308; }
+  .dot.red { background: #ef4444; }
+
+  /* Need input box */
+  .need-input { background: #fef2f2; border: 1px solid #fca5a5; border-radius: 0.75rem; padding: 1rem; margin-top: 0.75rem; }
+  .need-input h3 { font-size: 0.85rem; font-weight: 600; color: #dc2626; margin-bottom: 0.5rem; }
+  .need-input ul { list-style: none; font-size: 0.85rem; }
+  .need-input li { padding: 0.2rem 0; }
+  .need-input li::before { content: "? "; color: #ef4444; font-weight: 700; }
+
+  .footer { text-align: center; color: #9ca3af; font-size: 0.75rem; padding: 1.5rem 0 0.5rem; }
+
+  @media (max-width: 500px) {
+    body { padding: 1rem; }
+    .services { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>Heavenly Kitchen</h1>
+  <p>Here's how the new booking page will work</p>
+</div>
+
+<!-- THE 4 SERVICES -->
+<div class="card">
+  <h2>Your customers will see 4 services</h2>
+  <div class="services">
+    <div class="svc pink">
+      <h3>Weddings</h3>
+      <p>Customer fills an inquiry form, you send a quote</p>
+      <span class="badge y">Inquiry</span>
+    </div>
+    <div class="svc blue">
+      <h3>Events</h3>
+      <p>Small events order directly. Big events (50+) go through inquiry</p>
+      <span class="badge y">Inquiry</span> <span class="badge g">or Order</span>
+    </div>
+    <div class="svc green">
+      <h3>Cooking Classes</h3>
+      <p>Simple interest form for now. Full booking later</p>
+      <span class="badge y">Inquiry</span>
+    </div>
+    <div class="svc grey">
+      <h3>Meal Prep</h3>
+      <p>Hidden until you confirm you want it</p>
+      <span class="badge r">Inactive</span>
+    </div>
+  </div>
+</div>
+
+<div class="arrow">&#8595;</div>
+
+<!-- WHAT HAPPENS -->
+<div class="card">
+  <h2>What happens when someone books</h2>
+  <ul class="simple-list">
+    <li><span class="dot green"></span><b>Weddings</b> &mdash; You get an inquiry with their date, venue, guest count, and menu preference (your existing set menu or customized)</li>
+    <li><span class="dot green"></span><b>Events under 50</b> &mdash; They pick from your menu, pay online, done</li>
+    <li><span class="dot green"></span><b>Events 50+</b> &mdash; Same inquiry form as weddings, you build a custom quote</li>
+    <li><span class="dot green"></span><b>Cooking Classes</b> &mdash; They send their name, email, and what they're interested in</li>
+  </ul>
+</div>
+
+<div class="arrow">&#8595;</div>
+
+<!-- YOUR DASHBOARD -->
+<div class="card">
+  <h2>Everything lands in your dashboard</h2>
+  <ul class="simple-list">
+    <li><span class="dot green"></span>All inquiries in one list (tagged by service type)</li>
+    <li><span class="dot green"></span>Build and send quotes like you already do</li>
+    <li><span class="dot green"></span>Manage orders, track revenue</li>
+    <li><span class="dot green"></span>Block dates so customers can't book when you're busy</li>
+  </ul>
+</div>
+
+<!-- CALENDAR -->
+<div class="card">
+  <h2>Calendar</h2>
+  <ul class="simple-list">
+    <li><span class="dot green"></span><b>Now:</b> You block dates manually in your dashboard. Customers see them as unavailable.</li>
+    <li><span class="dot yellow"></span><b>Later:</b> Google Calendar sync so it happens automatically.</li>
+  </ul>
+</div>
+
+<!-- BEFORE GO LIVE -->
+<div class="card">
+  <h2>Before going live</h2>
+  <ul class="simple-list">
+    <li><span class="dot yellow"></span><b>Stripe Connect</b> &mdash; We'll connect your Stripe account so payments go directly to you</li>
+  </ul>
+</div>
+
+<!-- NEED INPUT -->
+<div class="card">
+  <h2>What's confirmed</h2>
+  <ul class="simple-list">
+    <li><span class="dot green"></span>One page with all 4 services</li>
+    <li><span class="dot green"></span>Weddings = inquiry only</li>
+    <li><span class="dot green"></span>Small events = order, big events = inquiry</li>
+    <li><span class="dot green"></span>Setup, serving, pack-down are optional add-ons (not automatic)</li>
+    <li><span class="dot green"></span>Menu choice: your existing set menu or customized</li>
+  </ul>
+
+  <div class="need-input">
+    <h3>We need your input on these</h3>
+    <ul>
+      <li>Meal prep &mdash; do you want this on the page or hidden for now?</li>
+      <li>Cooking classes &mdash; any pricing or details to show, or just an interest form?</li>
+      <li>What's the guest count cutoff for events? (we assumed 50)</li>
+    </ul>
+  </div>
+</div>
+
+<div class="footer">ThePlatterPath &middot; May 2026</div>
+
+</body>
+</html>

@@ -37,7 +37,7 @@ export async function sendNewInquiryEmail({
   const formattedType = eventType.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
 
   try {
-    await resend.emails.send({
+    const result = await resend.emails.send({
       from: FROM_EMAIL,
       to: operatorEmail,
       subject: `New Inquiry: ${clientName} — ${formattedType} for ${guestCount} guests`,
@@ -63,6 +63,7 @@ export async function sendNewInquiryEmail({
         </div>
       `,
     })
+    console.log('[Email] New inquiry notification sent:', JSON.stringify(result))
   } catch (err) {
     console.error('[Email] Failed to send new inquiry notification:', err)
   }
@@ -98,7 +99,8 @@ export async function sendQuoteReadyEmail({
   })
 
   try {
-    await resend.emails.send({
+    console.log('[Email] Sending quote notification to:', clientEmail)
+    const result = await resend.emails.send({
       from: FROM_EMAIL,
       to: clientEmail,
       subject: `Your catering quote from ${operatorName} is ready`,
@@ -122,7 +124,184 @@ export async function sendQuoteReadyEmail({
         </div>
       `,
     })
+    console.log('[Email] Quote notification result:', JSON.stringify(result))
   } catch (err) {
     console.error('[Email] Failed to send quote ready notification:', err)
+  }
+}
+
+// --- Order Emails ---
+
+interface OrderItem {
+  name: string
+  quantity: number
+  unit_price: number
+  line_total: number
+}
+
+interface OrderConfirmationEmailProps {
+  customerEmail: string
+  customerName: string
+  operatorName: string
+  operatorPhone?: string | null
+  orderNumber: string
+  orderId: string
+  operatorSlug: string
+  items: OrderItem[]
+  subtotal: number
+  deliveryFee: number
+  total: number
+  fulfillmentMethod: string
+  fulfillmentDate: string
+}
+
+export async function sendOrderConfirmationEmail({
+  customerEmail,
+  customerName,
+  operatorName,
+  operatorPhone,
+  orderNumber,
+  orderId,
+  operatorSlug,
+  items,
+  subtotal,
+  deliveryFee,
+  total,
+  fulfillmentMethod,
+  fulfillmentDate,
+}: OrderConfirmationEmailProps) {
+  if (!process.env.RESEND_API_KEY) {
+    console.log('[Email] Skipping order confirmation - no RESEND_API_KEY')
+    return
+  }
+
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://theplatterpath.com'
+  const formattedDate = new Date(fulfillmentDate + 'T00:00:00').toLocaleDateString('en-US', {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+  })
+  const method = fulfillmentMethod === 'delivery' ? 'Delivery' : 'Pickup'
+
+  const itemLines = items
+    .map((i) => `${i.quantity}x ${i.name} -- $${i.line_total.toFixed(2)}`)
+    .join('\n')
+
+  const body = [
+    `Hi ${customerName},`,
+    '',
+    'Your order has been confirmed!',
+    '',
+    `ORDER #${orderNumber}`,
+    `Placed: ${new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}`,
+    `Fulfillment: ${method} on ${formattedDate}`,
+    '',
+    'ITEMS:',
+    itemLines,
+    '',
+    `Subtotal: $${subtotal.toFixed(2)}`,
+    deliveryFee > 0 ? `Delivery Fee: $${deliveryFee.toFixed(2)}` : null,
+    `Total: $${total.toFixed(2)}`,
+    '',
+    `View your order: ${appUrl}/order/${operatorSlug}/confirmation/${orderId}`,
+    '',
+    `Questions? Contact ${operatorName}${operatorPhone ? `: ${operatorPhone}` : ''}`,
+    '',
+    'Thank you for your order!',
+  ]
+    .filter((l) => l !== null)
+    .join('\n')
+
+  try {
+    const result = await resend.emails.send({
+      from: FROM_EMAIL,
+      to: customerEmail,
+      subject: `Order #${orderNumber} confirmed - ${operatorName}`,
+      text: body,
+    })
+    console.log('[Email] Order confirmation sent:', JSON.stringify(result))
+  } catch (err) {
+    console.error('[Email] Failed to send order confirmation:', err)
+  }
+}
+
+interface OperatorOrderNotificationProps {
+  operatorEmail: string
+  operatorName: string
+  customerName: string
+  customerPhone: string
+  customerEmail: string
+  orderNumber: string
+  orderId: string
+  items: OrderItem[]
+  total: number
+  fulfillmentMethod: string
+  fulfillmentDate: string
+  notes?: string | null
+}
+
+export async function sendOperatorOrderNotification({
+  operatorEmail,
+  operatorName,
+  customerName,
+  customerPhone,
+  customerEmail: custEmail,
+  orderNumber,
+  orderId,
+  items,
+  total,
+  fulfillmentMethod,
+  fulfillmentDate,
+  notes,
+}: OperatorOrderNotificationProps) {
+  if (!process.env.RESEND_API_KEY) {
+    console.log('[Email] Skipping operator order notification - no RESEND_API_KEY')
+    return
+  }
+
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://theplatterpath.com'
+  const formattedDate = new Date(fulfillmentDate + 'T00:00:00').toLocaleDateString('en-US', {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+  })
+  const method = fulfillmentMethod === 'delivery' ? 'Delivery' : 'Pickup'
+
+  const itemLines = items
+    .map((i) => `${i.quantity}x ${i.name} -- $${i.line_total.toFixed(2)}`)
+    .join('\n')
+
+  const body = [
+    `New order!`,
+    '',
+    `ORDER #${orderNumber}`,
+    `Customer: ${customerName}`,
+    `Phone: ${customerPhone}`,
+    `Email: ${custEmail}`,
+    '',
+    'ITEMS:',
+    itemLines,
+    '',
+    `Total: $${total.toFixed(2)}`,
+    `Fulfillment: ${method} on ${formattedDate}`,
+    notes ? `\nNotes: ${notes}` : null,
+    '',
+    `View order: ${appUrl}/orders/${orderId}`,
+  ]
+    .filter((l) => l !== null)
+    .join('\n')
+
+  try {
+    const result = await resend.emails.send({
+      from: FROM_EMAIL,
+      to: operatorEmail,
+      subject: `New order #${orderNumber} from ${customerName}`,
+      text: body,
+    })
+    console.log('[Email] Operator order notification sent:', JSON.stringify(result))
+  } catch (err) {
+    console.error('[Email] Failed to send operator order notification:', err)
   }
 }

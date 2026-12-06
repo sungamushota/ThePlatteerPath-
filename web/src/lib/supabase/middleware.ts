@@ -32,12 +32,13 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser()
 
-  // Public quote view: /quotes/[id] is client-facing, not protected
+  // Public routes: /quotes/[id], /order/[slug]
   const isPublicQuote = request.nextUrl.pathname.match(/^\/quotes\/[^/]+$/)
+  const isPublicOrder = request.nextUrl.pathname.startsWith('/order/')
 
   // Protected routes
-  const protectedPaths = ['/dashboard', '/inquiries', '/clients', '/quotes', '/invoices', '/settings']
-  const isProtectedPath = protectedPaths.some(path => request.nextUrl.pathname.startsWith(path)) && !isPublicQuote
+  const protectedPaths = ['/dashboard', '/inquiries', '/clients', '/quotes', '/invoices', '/settings', '/menu', '/orders']
+  const isProtectedPath = protectedPaths.some(path => request.nextUrl.pathname.startsWith(path)) && !isPublicQuote && !isPublicOrder
 
   if (isProtectedPath && !user) {
     const url = request.nextUrl.clone()

@@ -185,13 +185,17 @@ export default function QuoteBuilderPage() {
 
     // Send quote email to client
     try {
-      await fetch('/api/quotes/send', {
+      const emailRes = await fetch('/api/quotes/send', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ quoteId: quote.id }),
       })
-    } catch {
-      // Non-critical — quote still saved even if email fails
+      if (!emailRes.ok) {
+        const emailErr = await emailRes.json().catch(() => ({}))
+        console.error('Quote email failed:', emailRes.status, emailErr)
+      }
+    } catch (emailErr) {
+      console.error('Quote email fetch error:', emailErr)
     }
 
     router.push(`/inquiries/${inquiry.id}`)

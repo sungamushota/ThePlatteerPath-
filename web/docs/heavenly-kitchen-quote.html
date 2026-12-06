@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Website & Booking Platform — Proposal for Heavenly Kitchen</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --black: #0a0a0a;
+    --charcoal: #1a1917;
+    --gold: #c9a96e;
+    --gold-light: #dfc08a;
+    --cream: #f5f0e8;
+    --text: #3a3632;
+    --text-light: #7a756e;
+    --white: #ffffff;
+    --green: #2d7a4f;
+    --green-light: #e8f5ee;
+  }
+
+  body {
+    font-family: 'Outfit', sans-serif;
+    color: var(--text);
+    background: var(--white);
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.6;
+  }
+
+  .page {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* Header */
+  .header {
+    background: var(--black);
+    color: var(--white);
+    padding: 48px 24px;
+    text-align: center;
+  }
+
+  .header-inner {
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  .header .badge {
+    display: inline-block;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 1px solid var(--gold);
+    padding: 6px 16px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+  }
+
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .header p {
+    font-size: 16px;
+    color: #999;
+    font-weight: 300;
+  }
+
+  .header .for-line {
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid #333;
+    font-size: 14px;
+    color: #888;
+  }
+
+  .header .for-line strong {
+    color: var(--gold);
+    font-weight: 500;
+  }
+
+  .header .date-line {
+    font-size: 13px;
+    color: #666;
+    margin-top: 6px;
+  }
+
+  /* Section */
+  .section {
+    padding: 40px 0;
+    border-bottom: 1px solid #eee;
+  }
+
+  .section:last-child { border-bottom: none; }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--black);
+    margin-bottom: 6px;
+  }
+
+  .section-subtitle {
+    font-size: 14px;
+    color: var(--text-light);
+    margin-bottom: 24px;
+  }
+
+  /* What you get */
+  .deliverable {
+    display: flex;
+    gap: 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid #f0ede8;
+  }
+
+  .deliverable:last-child { border-bottom: none; }
+
+  .deliverable .check {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    background: var(--green-light);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 2px;
+  }
+
+  .deliverable .check svg {
+    width: 14px;
+    height: 14px;
+    stroke: var(--green);
+  }
+
+  .deliverable h4 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--black);
+    margin-bottom: 2px;
+  }
+
+  .deliverable p {
+    font-size: 13px;
+    color: var(--text-light);
+    line-height: 1.5;
+  }
+
+  /* Screenshot preview */
+  .preview-box {
+    background: var(--black);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+    text-align: center;
+  }
+
+  .preview-box img {
+    max-width: 100%;
+    border-radius: 8px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+
+  .preview-box p {
+    margin-top: 12px;
+    font-size: 13px;
+    color: #888;
+  }
+
+  .preview-label {
+    display: inline-block;
+    background: var(--gold);
+    color: var(--black);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 4px;
+    margin-bottom: 16px;
+  }
+
+  /* Pricing cards */
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 24px;
+  }
+
+  @media (max-width: 600px) {
+    .pricing-grid { grid-template-columns: 1fr; }
+  }
+
+  .pricing-card {
+    border: 1px solid #e5e0d8;
+    border-radius: 12px;
+    padding: 28px 24px;
+    position: relative;
+    background: var(--white);
+    transition: box-shadow 0.2s;
+  }
+
+  .pricing-card:hover {
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+  }
+
+  .pricing-card.recommended {
+    border-color: var(--gold);
+    box-shadow: 0 4px 20px rgba(201,169,110,0.15);
+  }
+
+  .pricing-card.recommended::before {
+    content: 'RECOMMENDED';
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--gold);
+    color: var(--black);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    padding: 3px 14px;
+    border-radius: 10px;
+  }
+
+  .pricing-card .plan-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--black);
+    margin-bottom: 4px;
+  }
+
+  .pricing-card .plan-desc {
+    font-size: 13px;
+    color: var(--text-light);
+    margin-bottom: 20px;
+    min-height: 36px;
+  }
+
+  .pricing-card .price {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--black);
+    line-height: 1;
+  }
+
+  .pricing-card .price-period {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--text-light);
+  }
+
+  .pricing-card .price-note {
+    font-size: 12px;
+    color: var(--text-light);
+    margin-top: 4px;
+    margin-bottom: 20px;
+  }
+
+  .pricing-card ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .pricing-card ul li {
+    font-size: 13px;
+    color: var(--text);
+    padding: 6px 0;
+    padding-left: 22px;
+    position: relative;
+  }
+
+  .pricing-card ul li::before {
+    content: '✓';
+    position: absolute;
+    left: 0;
+    color: var(--green);
+    font-weight: 600;
+  }
+
+  .pricing-card .savings {
+    margin-top: 16px;
+    background: var(--green-light);
+    color: var(--green);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 6px 12px;
+    border-radius: 6px;
+    text-align: center;
+  }
+
+  /* Full-width card */
+  .pricing-card.full-width {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    align-items: center;
+    background: var(--cream);
+    border-color: #e0d9ce;
+  }
+
+  @media (max-width: 600px) {
+    .pricing-card.full-width { grid-template-columns: 1fr; }
+  }
+
+  /* What happens next */
+  .timeline {
+    position: relative;
+    padding-left: 32px;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 11px;
+    top: 8px;
+    bottom: 8px;
+    width: 2px;
+    background: #e5e0d8;
+  }
+
+  .timeline-item {
+    position: relative;
+    padding: 12px 0;
+  }
+
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -25px;
+    top: 18px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--gold);
+    border: 2px solid var(--white);
+    box-shadow: 0 0 0 2px var(--gold);
+  }
+
+  .timeline-item h4 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--black);
+  }
+
+  .timeline-item p {
+    font-size: 13px;
+    color: var(--text-light);
+  }
+
+  /* CTA */
+  .cta-section {
+    background: var(--black);
+    color: var(--white);
+    text-align: center;
+    padding: 48px 24px;
+    margin-top: 40px;
+  }
+
+  .cta-section h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .cta-section p {
+    color: #999;
+    font-size: 14px;
+    margin-bottom: 24px;
+  }
+
+  .cta-button {
+    display: inline-block;
+    background: var(--gold);
+    color: var(--black);
+    font-size: 14px;
+    font-weight: 600;
+    padding: 14px 36px;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+
+  .cta-button:hover { background: var(--gold-light); }
+
+  .cta-note {
+    margin-top: 16px;
+    font-size: 12px;
+    color: #666;
+  }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    padding: 32px 24px;
+    font-size: 12px;
+    color: #aaa;
+  }
+
+  .footer strong {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  /* Highlight box */
+  .highlight-box {
+    background: linear-gradient(135deg, #fdf8f0, #faf5eb);
+    border: 1px solid #e8dece;
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+  }
+
+  .highlight-box h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--black);
+    margin-bottom: 8px;
+  }
+
+  .highlight-box p {
+    font-size: 13px;
+    color: var(--text-light);
+    line-height: 1.6;
+  }
+
+  /* Comparison */
+  .compare-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+
+  @media (max-width: 600px) {
+    .compare-row { grid-template-columns: 1fr; }
+  }
+
+  .compare-box {
+    padding: 20px;
+    border-radius: 10px;
+    font-size: 13px;
+  }
+
+  .compare-box.before {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+  }
+
+  .compare-box.after {
+    background: var(--green-light);
+    border: 1px solid #a7f3d0;
+  }
+
+  .compare-box h5 {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+
+  .compare-box.before h5 { color: #dc2626; }
+  .compare-box.after h5 { color: var(--green); }
+
+  .compare-box ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .compare-box ul li {
+    padding: 3px 0;
+    color: var(--text);
+  }
+
+  .compare-box.before ul li::before { content: '✗ '; color: #dc2626; }
+  .compare-box.after ul li::before { content: '✓ '; color: var(--green); }
+
+  @media print {
+    .header { padding: 32px 24px; }
+    .cta-section { padding: 32px 24px; }
+    .pricing-card { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-inner">
+    <div class="badge">Proposal</div>
+    <h1>Your Website & Booking Platform</h1>
+    <p>A professional online presence that works for you 24/7</p>
+    <div class="for-line">
+      Prepared for <strong>Heavenly Kitchen</strong>
+    </div>
+    <div class="date-line">May 2026 &middot; Valid for 14 days</div>
+  </div>
+</div>
+
+<div class="page">
+
+  <!-- The Opportunity -->
+  <div class="section">
+    <h2 class="section-title">Your website is already built</h2>
+    <p class="section-subtitle">Here's what we've put together for you.</p>
+
+    <div class="highlight-box">
+      <h4>We already built your website — take a look</h4>
+      <p>We've created a full custom website for Heavenly Kitchen with your menu, photos, and brand story. It's live and ready to go. You were paying Bookipi ~$16/mo for invoicing alone — for a similar price, you get a professional website, booking system, client management, and a quote builder. Everything in one place, built specifically for catering.</p>
+    </div>
+
+    <div class="compare-row">
+      <div class="compare-box before">
+        <h5>Bookipi (~$10–16/mo)</h5>
+        <ul>
+          <li>Invoicing only — no website</li>
+          <li>No booking form or enquiry capture</li>
+          <li>No menu showcase or gallery</li>
+          <li>No client management for catering</li>
+          <li>Generic tool, not built for caterers</li>
+        </ul>
+      </div>
+      <div class="compare-box after">
+        <h5>The PlatterPath</h5>
+        <ul>
+          <li>Beautiful custom website for your brand</li>
+          <li>Booking form — enquiries go to your dashboard</li>
+          <li>Full menu, gallery & testimonials</li>
+          <li>Client management + quote builder</li>
+          <li>Built specifically for catering businesses</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- What's Included -->
+  <div class="section">
+    <h2 class="section-title">What's included</h2>
+    <p class="section-subtitle">Everything you need to look professional and capture bookings online.</p>
+
+    <div class="deliverable">
+      <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div>
+      <div>
+        <h4>Custom-designed website</h4>
+        <p>Dark premium theme with your branding, food photography, full menu with prices, gallery, testimonials, and about section. Mobile responsive.</p>
+      </div>
+    </div>
+
+    <div class="deliverable">
+      <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div>
+      <div>
+        <h4>Online booking form</h4>
+        <p>Customers choose their event type (wedding, event, cooking class), enter details, and submit. Enquiries land directly in your management dashboard.</p>
+      </div>
+    </div>
+
+    <div class="deliverable">
+      <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div>
+      <div>
+        <h4>Operator dashboard</h4>
+        <p>View all enquiries, client details, and booking status in one place. Get email notifications the moment a new enquiry comes in.</p>
+      </div>
+    </div>
+
+    <div class="deliverable">
+      <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div>
+      <div>
+        <h4>Quote builder</h4>
+        <p>Create professional quotes from your menu items, send them to clients with a branded link, and track when they're viewed.</p>
+      </div>
+    </div>
+
+    <div class="deliverable">
+      <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div>
+      <div>
+        <h4>Client management</h4>
+        <p>All your clients in one place — contact details, dietary requirements, past bookings. No more digging through notebooks or DMs.</p>
+      </div>
+    </div>
+
+    <div class="deliverable">
+      <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div>
+      <div>
+        <h4>Hosting & maintenance</h4>
+        <p>Fast, reliable hosting on Cloudflare's global network. We keep the lights on, handle updates, and make sure everything runs smoothly.</p>
+      </div>
+    </div>
+
+    <div class="deliverable">
+      <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div>
+      <div>
+        <h4>Content updates (2 per month)</h4>
+        <p>Need to update menu items, swap photos, or change seasonal copy? We'll handle up to 2 content changes per month — included.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pricing -->
+  <div class="section">
+    <h2 class="section-title">Choose your plan</h2>
+    <p class="section-subtitle">You were paying ~$16/mo for Bookipi (invoicing only). Here's what the same budget gets you now.</p>
+
+    <div class="pricing-grid">
+
+      <!-- Option A: Starter -->
+      <div class="pricing-card">
+        <div class="plan-name">Starter</div>
+        <div class="plan-desc">Website + bookings, no fuss</div>
+        <div class="price">$49<span class="price-period"> /mo</span></div>
+        <div class="price-note">No lock-in &middot; Cancel anytime</div>
+        <ul>
+          <li>Custom-designed website</li>
+          <li>Online booking form</li>
+          <li>Enquiry dashboard</li>
+          <li>Client list</li>
+          <li>Email notifications</li>
+          <li>Hosting & maintenance</li>
+          <li>1 content update/month</li>
+        </ul>
+      </div>
+
+      <!-- Option B: Growth -->
+      <div class="pricing-card recommended">
+        <div class="plan-name">Growth</div>
+        <div class="plan-desc">Everything you need to scale</div>
+        <div class="price">$79<span class="price-period"> /mo</span></div>
+        <div class="price-note">Billed monthly or $790/year (save $158)</div>
+        <ul>
+          <li>Everything in Starter, plus:</li>
+          <li>Quote builder with branded links</li>
+          <li>Client management & history</li>
+          <li>Online ordering storefront</li>
+          <li>Custom domain setup</li>
+          <li>4 content updates/month</li>
+          <li>Priority support</li>
+        </ul>
+        <div class="savings">Most popular — replaces Bookipi + your notebook</div>
+      </div>
+
+      <!-- Option C: One-time -->
+      <div class="pricing-card full-width">
+        <div>
+          <div class="plan-name">One-Time Build</div>
+          <div class="plan-desc" style="min-height: auto;">Own it outright — we build it, hand it over, you're done.</div>
+          <div class="price">$1,800</div>
+          <div class="price-note">One-time payment &middot; or 3 &times; $650</div>
+        </div>
+        <div>
+          <ul>
+            <li>Full website &amp; platform (same as Growth)</li>
+            <li>Source code ownership</li>
+            <li>3 months hosting &amp; support included</li>
+            <li>Handover documentation</li>
+            <li>After 3 months: $29/mo hosting only</li>
+          </ul>
+          <div class="price-note" style="margin-top: 12px;">
+            💡 Split payment: 3 instalments of $650 over 3 months — no interest
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- What Happens Next -->
+  <div class="section">
+    <h2 class="section-title">What happens next</h2>
+    <p class="section-subtitle">We've done most of the heavy lifting already. Here's how we get you live.</p>
+
+    <div class="timeline">
+      <div class="timeline-item">
+        <h4>1. You pick a plan</h4>
+        <p>Choose Monthly, Annual, or One-Time. We'll send you a simple payment link.</p>
+      </div>
+      <div class="timeline-item">
+        <h4>2. Quick review call (15 min)</h4>
+        <p>We walk through the site together. You tell us any tweaks — menu changes, photo swaps, copy adjustments.</p>
+      </div>
+      <div class="timeline-item">
+        <h4>3. Final polish (1–2 days)</h4>
+        <p>We apply your feedback and connect your custom domain if you have one.</p>
+      </div>
+      <div class="timeline-item">
+        <h4>4. Go live</h4>
+        <p>Your website is live. Drop the link in your Instagram bio, share it with clients, put it on your business cards.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- FAQ-like section -->
+  <div class="section">
+    <h2 class="section-title">Common questions</h2>
+    <p class="section-subtitle">Quick answers to what you might be thinking.</p>
+
+    <div class="deliverable">
+      <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div>
+      <div>
+        <h4>Can I use my own domain?</h4>
+        <p>Yes. If you have a domain (like heavenlykitchen.com.au), we'll connect it. If not, we can help you get one (~$15/year, paid separately).</p>
+      </div>
+    </div>
+
+    <div class="deliverable">
+      <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div>
+      <div>
+        <h4>Can I add online payments later?</h4>
+        <p>Absolutely. When you're ready, we'll integrate Stripe so clients can pay deposits or invoices directly through the platform.</p>
+      </div>
+    </div>
+
+    <div class="deliverable">
+      <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div>
+      <div>
+        <h4>What if I want to cancel?</h4>
+        <p>Monthly plan has no lock-in — cancel anytime. Annual is billed upfront but you can pause if needed. One-time is yours forever.</p>
+      </div>
+    </div>
+
+    <div class="deliverable">
+      <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></div>
+      <div>
+        <h4>Do I need to be technical?</h4>
+        <p>Not at all. You log into your dashboard to see enquiries and manage clients. We handle everything else.</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- CTA -->
+<div class="cta-section">
+  <h2>Ready to go live?</h2>
+  <p>Your website is built and waiting. Let's make it official.</p>
+  <a href="mailto:sungam903@gmail.com?subject=Heavenly Kitchen — I'm interested!&body=Hi, I'd like to go ahead with the website. My preferred plan is: " class="cta-button">Reply to Get Started</a>
+  <div class="cta-note">Or just reply to this message — whatever's easiest.</div>
+</div>
+
+<!-- Footer -->
+<div class="footer">
+  <p>Prepared by <strong>The PlatterPath</strong> &middot; Websites & booking platforms for caterers</p>
+  <p style="margin-top: 4px;">Questions? Reply to this email or text anytime.</p>
+</div>
+
+</body>
+</html>

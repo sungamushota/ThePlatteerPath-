@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Website Project Deposit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Outfit:wght@300;400;500;600&display=swap">
+<style>
+  :root {
+    --ground: #F5F0E8;       /* cream */
+    --ground-light: #FBF9F4; /* cream-light */
+    --surface: #FFFFFF;
+    --ink: #1C1917;          /* stone-900 */
+    --muted: #78716C;        /* stone-500 */
+    --faint: #A8A29E;        /* stone-400 */
+    --line: #E6D5AE;         /* gold-200 */
+    --line-soft: #F3EBD8;    /* gold-100 */
+    --gold: #C4A24E;         /* gold-400 */
+    --gold-deep: #A88734;    /* gold-500 */
+    --gold-text: #8B6B28;    /* gold-600 */
+    --gold-wash: #FAF6F0;    /* gold-50 */
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  ::selection { background: var(--gold); color: #fff; }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font: 400 16px/1.6 "Outfit", system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    padding-inline: 16px;
+    padding-block: 56px 72px;
+    position: relative;
+    overflow-x: hidden;
+  }
+  /* soft gold glow, as on the home page */
+  body::before {
+    content: ""; position: fixed; z-index: 0; pointer-events: none;
+    width: 520px; height: 520px; top: -120px; left: -180px; border-radius: 50%;
+    background: rgba(230, 213, 174, .5); filter: blur(120px);
+  }
+  body::after {
+    content: ""; position: fixed; z-index: 0; pointer-events: none;
+    width: 420px; height: 420px; bottom: -120px; right: -140px; border-radius: 50%;
+    background: rgba(243, 235, 216, .8); filter: blur(100px);
+  }
+  .wrap { position: relative; z-index: 1; max-width: 720px; margin: 0 auto; display: grid; gap: 36px; }
+
+  .brand {
+    font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: 18px;
+    color: var(--ink); text-decoration: none; justify-self: center;
+  }
+
+  header { display: grid; gap: 14px; text-align: center; justify-items: center; }
+  .eyebrow {
+    font-size: 12px; font-weight: 500; letter-spacing: .2em; text-transform: uppercase;
+    color: var(--faint);
+  }
+  h1 {
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 600; font-size: clamp(32px, 6vw, 46px); line-height: 1.1;
+    margin: 0; text-wrap: balance; letter-spacing: -0.015em;
+  }
+  .rule { width: 64px; height: 1px; background: var(--gold); }
+  .lede { margin: 0; color: var(--muted); max-width: 56ch; font-weight: 300; font-size: 17px; }
+
+  fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 14px; }
+  legend {
+    font-size: 12px; font-weight: 500; letter-spacing: .2em; text-transform: uppercase;
+    color: var(--faint); margin-bottom: 14px; padding: 0;
+  }
+
+  .option {
+    position: relative; display: grid; gap: 14px;
+    background: var(--ground-light); border: 1px solid var(--line-soft); border-radius: 16px;
+    padding: 22px 24px; cursor: pointer;
+    transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+  }
+  .option:hover { border-color: var(--line); }
+  .option:has(input:checked) {
+    background: var(--surface);
+    border-color: var(--gold);
+    box-shadow: 0 10px 30px rgba(196, 162, 78, .14);
+  }
+  .option:has(input:focus-visible) { outline: 2px solid var(--gold); outline-offset: 3px; }
+  .option input { position: absolute; opacity: 0; pointer-events: none; }
+
+  .opt-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+  .opt-title { display: flex; gap: 14px; align-items: flex-start; }
+  .radio {
+    flex: none; width: 20px; height: 20px; margin-top: 4px; border-radius: 50%;
+    border: 1.5px solid var(--line); display: grid; place-items: center; background: var(--surface);
+  }
+  .option:has(input:checked) .radio { border-color: var(--gold); }
+  .option:has(input:checked) .radio::after {
+    content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--gold);
+  }
+  .opt-name { font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: 21px; line-height: 1.25; }
+  .opt-label { font-size: 11px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: var(--gold-text); }
+  .opt-total { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .opt-total b { display: block; font-family: "Fraunces", Georgia, serif; font-size: 22px; font-weight: 600; }
+  .opt-total span { font-size: 13px; color: var(--faint); }
+  .opt-desc { margin: 0; color: var(--muted); padding-left: 34px; max-width: 62ch; font-weight: 300; }
+
+  .summary {
+    background: var(--surface); border: 1px solid var(--line-soft); border-radius: 16px;
+    padding: 26px 24px; display: grid; gap: 20px;
+    box-shadow: 0 8px 32px rgba(28, 25, 23, .05);
+  }
+  .rows { display: grid; gap: 10px; margin: 0; }
+  .row { display: flex; justify-content: space-between; gap: 16px; font-variant-numeric: tabular-nums; }
+  .row dt { color: var(--muted); font-weight: 300; }
+  .row dd { margin: 0; }
+  .row.due { border-top: 1px solid var(--line-soft); padding-top: 14px; font-size: 18px; }
+  .row.due dt { color: var(--ink); font-weight: 500; }
+  .row.due dd { font-family: "Fraunces", Georgia, serif; font-weight: 700; font-size: 22px; color: var(--gold-deep); }
+
+  .pay {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    background: var(--gold); color: var(--ink);
+    font: 600 17px/1 "Outfit", system-ui, sans-serif;
+    padding: 18px 20px; border-radius: 10px; text-decoration: none;
+    box-shadow: 0 10px 24px rgba(196, 162, 78, .25);
+    transition: background .3s ease, box-shadow .3s ease, transform .3s ease;
+  }
+  .pay:hover { background: var(--gold-deep); box-shadow: 0 12px 30px rgba(196, 162, 78, .4); transform: scale(1.02); }
+  .pay:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .pay[aria-disabled="true"] { opacity: .5; pointer-events: none; }
+  .secure { margin: 0; font-size: 13px; color: var(--faint); text-align: center; }
+  .notice {
+    margin: 0; font-size: 14px; color: var(--gold-text); background: var(--gold-wash);
+    border-radius: 8px; padding: 10px 12px;
+  }
+
+  .terms { display: grid; gap: 8px; font-size: 14px; color: var(--muted); font-weight: 300; }
+  .terms h2 { font-family: "Fraunces", Georgia, serif; font-size: 17px; font-weight: 600; color: var(--ink); margin: 0; }
+  .terms ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; max-width: 64ch; }
+  .terms li::marker { color: var(--gold); }
+
+  @media (max-width: 480px) {
+    .opt-head { flex-direction: column; gap: 8px; }
+    .opt-total { text-align: left; padding-left: 34px; }
+    .opt-total b { display: inline; margin-right: 6px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <a class="brand" href="/">The PlatterPath</a>
+  <header>
+    <div class="eyebrow">Quote · 50% deposit</div>
+    <h1>Pay your deposit to get started</h1>
+    <div class="rule" aria-hidden="true"></div>
+    <p class="lede">Choose the option you'd like to go ahead with. Half of the total is paid now to start the work, and the other half is due when the website is finished and handed over.</p>
+  </header>
+
+  <form id="deposit-form">
+    <fieldset>
+      <legend>Choose your option</legend>
+
+      <label class="option">
+        <input type="radio" name="option" id="opt-basic" value="basic">
+        <div class="opt-head">
+          <div class="opt-title">
+            <span class="radio" aria-hidden="true"></span>
+            <div>
+              <div class="opt-label">Option 1</div>
+              <div class="opt-name">Basic Website Setup</div>
+            </div>
+          </div>
+          <div class="opt-total"><b>$650</b><span>AUD total</span></div>
+        </div>
+        <p class="opt-desc">Custom website or template, business info pages, mobile-friendly layout and a contact form that sends customer enquiries straight to your email. Can use your existing domain or set up a new custom domain.</p>
+      </label>
+
+      <label class="option">
+        <input type="radio" name="option" id="opt-booking" value="booking" checked>
+        <div class="opt-head">
+          <div class="opt-title">
+            <span class="radio" aria-hidden="true"></span>
+            <div>
+              <div class="opt-label">Option 2</div>
+              <div class="opt-name">Booking &amp; Quote Workflow</div>
+            </div>
+          </div>
+          <div class="opt-total"><b>$950</b><span>AUD total</span></div>
+        </div>
+        <p class="opt-desc">Everything in Option 1, plus a structured booking and quote request flow, enquiry tracking, and a simple client and job tracking workflow.</p>
+      </label>
+    </fieldset>
+  </form>
+
+  <section class="summary" aria-live="polite">
+    <dl class="rows">
+      <div class="row"><dt id="sum-name">Option 2 total</dt><dd id="sum-total">$950.00</dd></div>
+      <div class="row"><dt>Due on completion (50%)</dt><dd id="sum-later">$475.00</dd></div>
+      <div class="row due"><dt>Deposit due now (50%)</dt><dd id="sum-now">$475.00 AUD</dd></div>
+    </dl>
+    <a class="pay" id="pay-btn" href="#" target="_blank" rel="noopener">Pay $475.00 deposit</a>
+    <p class="notice" id="pay-missing" hidden>The payment link for this option isn't set up yet. Please check back shortly.</p>
+    <p class="secure">You'll be taken to Stripe's secure checkout to pay by card, Apple Pay or Google Pay. A receipt is emailed to you.</p>
+  </section>
+
+  <section class="terms">
+    <h2>How payment works</h2>
+    <ul>
+      <li>Work starts once the 50% deposit is received.</li>
+      <li>The remaining 50% is due when the website is finished and handed over.</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+  // Stripe Payment Links for each option's 50% deposit.
+  const OPTIONS = {
+    basic:   { name: "Option 1", total: 650, link: "https://buy.stripe.com/28E9AVblR3rO05S6f9g7e00" },
+    booking: { name: "Option 2", total: 950, link: "https://buy.stripe.com/6oUcN70Hdd2o8Co0UPg7e01" },
+  };
+
+  const fmt = n => "$" + n.toFixed(2);
+  const btn = document.getElementById("pay-btn");
+  const missing = document.getElementById("pay-missing");
+
+  function update() {
+    const key = document.querySelector('input[name="option"]:checked').value;
+    const o = OPTIONS[key];
+    const half = o.total / 2;
+    document.getElementById("sum-name").textContent = o.name + " total";
+    document.getElementById("sum-total").textContent = fmt(o.total);
+    document.getElementById("sum-later").textContent = fmt(o.total - half);
+    document.getElementById("sum-now").textContent = fmt(half) + " AUD";
+    btn.textContent = "Pay " + fmt(half) + " deposit";
+    if (o.link) {
+      btn.href = o.link;
+      btn.removeAttribute("aria-disabled");
+      missing.hidden = true;
+    } else {
+      btn.href = "#";
+      btn.setAttribute("aria-disabled", "true");
+      missing.hidden = false;
+    }
+  }
+
+  document.getElementById("deposit-form").addEventListener("change", update);
+  update();
+</script>
+</body>
+</html>
