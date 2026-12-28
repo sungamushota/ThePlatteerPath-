@@ -699,6 +699,10 @@ section {
 .service-card-link {
   display: inline-flex;
   align-items: center;
+  /* min-height holds these CTAs at the 44px tap minimum; the negative margin
+     cancels the extra box so card spacing is unchanged. */
+  min-height: 44px;
+  margin-block: -0.75rem;
   gap: 0.5rem;
   color: var(--gold);
   font-size: 0.7rem;
@@ -1371,7 +1375,16 @@ footer {
     transition: transform 0.5s ease;
   }
   .nav-links.open { transform: translateX(0); }
-  .nav-links a { font-size: 1rem; }
+  /* 44px minimum tap target. Safe to do here because the mobile drawer is a
+     full-screen overlay with 2rem gaps; the desktop bar is left alone, where
+     these are cursor targets in a height-constrained fixed header. */
+  .nav-links a {
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+  }
   .menu-toggle { display: flex; }
 
   section { padding: 5rem 1.5rem; }
@@ -1543,110 +1556,126 @@ footer {
 <section class="menu-section" id="menu">
   <p class="section-tag reveal">Curated Menus</p>
   <h2 class="section-title reveal">A Taste of <em>Africa, Perfected</em></h2>
-  <p class="section-subtitle reveal">Our menus showcase the finest ingredients, crafted into platters and spreads that delight every sense. Fully customizable to your event.</p>
+  <p class="section-subtitle reveal">Made-to-order trays, finger foods and canapés, event packages and weekly meal prep. A selection of favourites below &mdash; the full menu is on our ordering page.</p>
 
   <div class="menu-grid reveal">
     <div class="menu-item">
       <div class="menu-item-header">
-        <h4>Classic Charcuterie Board</h4>
-        <span class="menu-item-dots"></span>
-        <span class="menu-item-price">$85</span>
-      </div>
-      <p>Artisan cured meats, imported and domestic cheeses, crackers, seasonal fruits, mixed nuts, olives, honey, and house-made jam. Serves 8-10.</p>
-      <span class="menu-badge">GF</span>
-    </div>
-    <div class="menu-item">
-      <div class="menu-item-header">
-        <h4>Grand Grazing Table</h4>
-        <span class="menu-item-dots"></span>
-        <span class="menu-item-price">$18/pp</span>
-      </div>
-      <p>A show-stopping spread with five cheeses, two premium meats, crudites, dips, fresh and dried fruits, nuts, chocolates, breads, and crackers. Min 25 guests.</p>
-      <span class="menu-badge">GF</span>
-    </div>
-    <div class="menu-item">
-      <div class="menu-item-header">
-        <h4>Bougie Graze Platter</h4>
-        <span class="menu-item-dots"></span>
-        <span class="menu-item-price">$22/pp</span>
-      </div>
-      <p>Baked brie with berry preserves, lemon whipped feta, prosciutto, sopressata, exotic fruits, bruschetta, and artisan crackers. Min 15 guests.</p>
-      <span class="menu-badge">GF</span>
-    </div>
-    <div class="menu-item">
-      <div class="menu-item-header">
-        <h4>Petite Grazing Board</h4>
+        <h4>Jollof Rice</h4>
         <span class="menu-item-dots"></span>
         <span class="menu-item-price">$65</span>
       </div>
-      <p>Three cheeses, one cured meat, crackers, fresh fruit, nuts, and a honey drizzle. Ideal for intimate gatherings. Serves 2-4.</p>
-      <span class="menu-badge">GF</span>
+      <p>Classic West African jollof rice, cooked in a rich tomato and pepper base.</p>
     </div>
     <div class="menu-item">
       <div class="menu-item-header">
-        <h4>Crudite & Hummus Platter</h4>
+        <h4>Oxtail Stew</h4>
+        <span class="menu-item-dots"></span>
+        <span class="menu-item-price">$88.95</span>
+      </div>
+      <p>Slow-cooked oxtail in a deep, savoury gravy. Our most-requested main.</p>
+    </div>
+    <div class="menu-item">
+      <div class="menu-item-header">
+        <h4>Lamb Stew</h4>
+        <span class="menu-item-dots"></span>
+        <span class="menu-item-price">$85</span>
+      </div>
+      <p>Tender lamb, slow-cooked until it falls apart. Beef stew also available.</p>
+    </div>
+    <div class="menu-item">
+      <div class="menu-item-header">
+        <h4>Chicken Curry</h4>
+        <span class="menu-item-dots"></span>
+        <span class="menu-item-price">$80</span>
+      </div>
+      <p>Mild, fragrant chicken curry. Pairs with jollof or fried rice.</p>
+    </div>
+    <div class="menu-item">
+      <div class="menu-item-header">
+        <h4>Beef &amp; Chicken Kebabs</h4>
+        <span class="menu-item-dots"></span>
+        <span class="menu-item-price">$80</span>
+      </div>
+      <p>Marinated and grilled on skewers. Vegetarian skewers also available.</p>
+    </div>
+    <div class="menu-item">
+      <div class="menu-item-header">
+        <h4>Samosas</h4>
         <span class="menu-item-dots"></span>
         <span class="menu-item-price">$60</span>
       </div>
-      <p>Seasonal fresh-cut vegetables with house-made hummus, roasted red pepper dip, and warm pita triangles. Serves 10-15.</p>
-      <span class="menu-badge">GF</span><span class="menu-badge">V</span><span class="menu-badge">DF</span>
+      <p>Crisp pastry parcels with spiced beef, or a vegetarian filling.</p>
+      <span class="menu-badge">V</span>
     </div>
     <div class="menu-item">
       <div class="menu-item-header">
-        <h4>Dessert Grazing Board</h4>
+        <h4>Chicken Wings</h4>
         <span class="menu-item-dots"></span>
-        <span class="menu-item-price">$95</span>
+        <span class="menu-item-price">$75</span>
       </div>
-      <p>Macarons, chocolate-dipped strawberries, brownies, cookies, candied nuts, and seasonal sweets. Serves 10-15.</p>
+      <p>Fried, sweet chili or BBQ. A staple of every celebration table.</p>
     </div>
     <div class="menu-item">
       <div class="menu-item-header">
-        <h4>Caprese Skewers</h4>
+        <h4>Mini Antipasto Boards</h4>
         <span class="menu-item-dots"></span>
-        <span class="menu-item-price">$48</span>
+        <span class="menu-item-price">$110</span>
       </div>
-      <p>Fresh mozzarella, cherry tomatoes, and basil with balsamic glaze. Set of 24.</p>
-      <span class="menu-badge">GF</span><span class="menu-badge">V</span>
+      <p>Individual boards, plated and ready to serve.</p>
     </div>
     <div class="menu-item">
       <div class="menu-item-header">
-        <h4>Beef Tenderloin Bites</h4>
+        <h4>Salads</h4>
         <span class="menu-item-dots"></span>
-        <span class="menu-item-price">$7/pp</span>
+        <span class="menu-item-price">$50</span>
       </div>
-      <p>Sliced beef tenderloin with horseradish cream and crostini. A premium protein add-on.</p>
-      <span class="menu-badge">GF</span><span class="menu-badge">DF</span>
+      <p>Seven to choose from &mdash; potato, coleslaw, garden, pasta, Greek, pumpkin and feta, or fattoush.</p>
     </div>
     <div class="menu-item">
       <div class="menu-item-header">
-        <h4>Mini Cupcake Platter</h4>
-        <span class="menu-item-dots"></span>
-        <span class="menu-item-price">$52</span>
-      </div>
-      <p>Two dozen assorted mini cupcakes &mdash; vanilla bean, salted caramel, and red velvet with buttercream frosting.</p>
-    </div>
-    <div class="menu-item">
-      <div class="menu-item-header">
-        <h4>Mimosa Bar Package</h4>
-        <span class="menu-item-dots"></span>
-        <span class="menu-item-price">$10/pp</span>
-      </div>
-      <p>Sparkling wine with assorted fresh juices, fresh fruit garnishes, and glassware. Min 20 guests.</p>
-      <span class="menu-badge">GF</span><span class="menu-badge">V</span><span class="menu-badge">DF</span>
-    </div>
-    <div class="menu-item">
-      <div class="menu-item-header">
-        <h4>Fresh Lemonade Dispenser</h4>
+        <h4>Puff Puff &amp; Mandazi</h4>
         <span class="menu-item-dots"></span>
         <span class="menu-item-price">$35</span>
       </div>
-      <p>House-made lemonade in a vintage glass dispenser. Classic, strawberry, or lavender. Serves up to 25.</p>
-      <span class="menu-badge">GF</span><span class="menu-badge">V</span><span class="menu-badge">DF</span>
+      <p>African fried dough, lightly sweetened. Also known as mikate or beignet.</p>
+    </div>
+    <div class="menu-item">
+      <div class="menu-item-header">
+        <h4>Desserts</h4>
+        <span class="menu-item-dots"></span>
+        <span class="menu-item-price">$56</span>
+      </div>
+      <p>Berry cheesecake, black forest trifles or tiramisu cups &mdash; twelve per tray. Fruit platters $75.</p>
+    </div>
+    <div class="menu-item">
+      <div class="menu-item-header">
+        <h4>Celebration Table</h4>
+        <span class="menu-item-dots"></span>
+        <span class="menu-item-price">$37/pp</span>
+      </div>
+      <p>Five finger foods or canapés of your choice, plus two salads.</p>
+    </div>
+    <div class="menu-item">
+      <div class="menu-item-header">
+        <h4>Event Packages</h4>
+        <span class="menu-item-dots"></span>
+        <span class="menu-item-price">from $35/pp</span>
+      </div>
+      <p>Three tiers, from two meats, carbs and salads up to four of each with three desserts.</p>
+    </div>
+    <div class="menu-item">
+      <div class="menu-item-header">
+        <h4>Weekly Meal Prep</h4>
+        <span class="menu-item-dots"></span>
+        <span class="menu-item-price">from $85</span>
+      </div>
+      <p>Five lunches, or five lunches and five dinners for $125. Pick-up Sundays from 5pm.</p>
     </div>
   </div>
 
   <div class="menu-cta reveal">
-    <a href="#booking" class="btn-primary">Request Full Menu</a>
+    <a href="/order/heavenly-kitchen" class="btn-primary">View Full Menu &amp; Order</a>
   </div>
 </section>
 
@@ -1657,29 +1686,34 @@ footer {
   <p class="section-subtitle reveal">A glimpse into the feasts and celebrations we've had the privilege of bringing to life.</p>
 
   <div class="gallery-grid">
+    <!-- Two images here were uploads of grazing tables that are not Heavenly
+         Kitchen's work. One carried a competitor's branding ("Guilty Grazing",
+         guiltygrazing.com.au) legibly in frame. Both removed 2026-12-28.
+         These placeholders are stock and should be replaced with the
+         operator's own event photography. -->
     <div class="gallery-item reveal">
-      <img src="https://images.unsplash.com/photo-1626200419199-391ae4be7a41?w=900&q=80" alt="Classic Charcuterie Board" loading="lazy">
-      <div class="gallery-overlay"><span>Charcuterie</span></div>
+      <img src="https://images.unsplash.com/photo-1665332195309-9d75071138f0?w=900&q=80" alt="Jollof rice served with grilled fish and fresh vegetables" loading="lazy">
+      <div class="gallery-overlay"><span>Jollof Rice</span></div>
     </div>
     <div class="gallery-item reveal" style="transition-delay:0.1s">
-      <img src="https://images.unsplash.com/photo-1555244162-803834f70033?w=600&q=80" alt="Grand Grazing Table" loading="lazy">
-      <div class="gallery-overlay"><span>Grazing</span></div>
+      <img src="https://images.unsplash.com/photo-1603360946369-dc9bb6258143?w=600&q=80" alt="Grilled beef kebabs" loading="lazy">
+      <div class="gallery-overlay"><span>Kebabs</span></div>
     </div>
     <div class="gallery-item reveal" style="transition-delay:0.15s">
-      <img src="https://images.unsplash.com/photo-1452195100486-9cc805987862?w=600&q=80" alt="Bougie Graze Platter" loading="lazy">
-      <div class="gallery-overlay"><span>Platter</span></div>
+      <img src="https://images.unsplash.com/photo-1601050690597-df0568f70950?w=600&q=80" alt="Golden fried samosas" loading="lazy">
+      <div class="gallery-overlay"><span>Samosas</span></div>
     </div>
     <div class="gallery-item reveal" style="transition-delay:0.2s">
-      <img src="https://qcnzmklnascmhivsjyqz.supabase.co/storage/v1/object/public/menu-photos/090ee864-e4f8-4186-a3fc-f244ed869700/b4f354d3-2a66-401b-9dc2-f5cc06089db1.jpg" alt="Sunga Special" loading="lazy">
-      <div class="gallery-overlay"><span>Sunga Special</span></div>
+      <img src="https://images.unsplash.com/photo-1576842546422-60562b9242ae?w=600&q=80" alt="Celebration table spread" loading="lazy">
+      <div class="gallery-overlay"><span>Celebration Table</span></div>
     </div>
     <div class="gallery-item reveal" style="transition-delay:0.25s">
-      <img src="https://qcnzmklnascmhivsjyqz.supabase.co/storage/v1/object/public/menu-photos/090ee864-e4f8-4186-a3fc-f244ed869700/856540df-411c-42b4-af2c-6544df966e74.jpg" alt="Heaven Delight" loading="lazy">
-      <div class="gallery-overlay"><span>Heaven Delight</span></div>
+      <img src="https://images.unsplash.com/photo-1543352632-5a4b24e4d2a6?w=600&q=80" alt="Prepared meals in containers" loading="lazy">
+      <div class="gallery-overlay"><span>Meal Prep</span></div>
     </div>
     <div class="gallery-item reveal" style="transition-delay:0.3s">
-      <img src="https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?w=600&q=80" alt="Dessert Grazing Board" loading="lazy">
-      <div class="gallery-overlay"><span>Desserts</span></div>
+      <img src="https://images.unsplash.com/photo-1756652242630-5a90c89a99cd?w=600&q=80" alt="Golden puff puff" loading="lazy">
+      <div class="gallery-overlay"><span>Puff Puff</span></div>
     </div>
   </div>
 </section>

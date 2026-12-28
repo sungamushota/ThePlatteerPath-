@@ -18,12 +18,17 @@ interface ServicesClientProps {
   }
 }
 
+// Previously two of these were uploaded grazing-table photos that are not
+// this operator's work — one had a competitor's branding ("Guilty Grazing")
+// legible in frame — plus three charcuterie stock images for a menu she does
+// not serve. Replaced 2026-12-28 with food that matches the real menu.
+// These are still stock; swap in the operator's own photography when available.
 const heroImages = [
-  'https://qcnzmklnascmhivsjyqz.supabase.co/storage/v1/object/public/menu-photos/090ee864-e4f8-4186-a3fc-f244ed869700/b4f354d3-2a66-401b-9dc2-f5cc06089db1.jpg',
-  'https://qcnzmklnascmhivsjyqz.supabase.co/storage/v1/object/public/menu-photos/090ee864-e4f8-4186-a3fc-f244ed869700/856540df-411c-42b4-af2c-6544df966e74.jpg',
-  'https://images.unsplash.com/photo-1626200419199-391ae4be7a41?w=800&q=80',
-  'https://images.unsplash.com/photo-1555244162-803834f70033?w=800&q=80',
-  'https://images.unsplash.com/photo-1452195100486-9cc805987862?w=800&q=80',
+  'https://images.unsplash.com/photo-1665332195309-9d75071138f0?w=800&q=80', // jollof rice
+  'https://images.unsplash.com/photo-1603360946369-dc9bb6258143?w=800&q=80', // beef kebabs
+  'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=800&q=80', // samosas
+  'https://images.unsplash.com/photo-1576842546422-60562b9242ae?w=800&q=80', // celebration table
+  'https://images.unsplash.com/photo-1608500219063-e5164085cd6f?w=800&q=80', // oxtail stew
 ]
 
 const services = [
