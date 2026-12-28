@@ -1,0 +1,40 @@
+name: Supabase heartbeat
+
+# Free-tier Supabase projects pause after ~7 days without activity.
+# This writes to public.heartbeat once a day so the project stays active.
+# DO NOT REMOVE — see CLAUDE.md and web/scripts/migration-v4-heartbeat.sql.
+#
+# Replaces supabase-keepalive.yml, which only issued a read. Its runs were
+# green daily up to 2026-11-22 and the project paused anyway, so a read does
+# not count as activity. This one writes.
+#
+# SUPABASE_ANON_KEY is the publishable key — safe for CI, never the
+# service_role key.
+
+on:
+  schedule:
+    - cron: "17 22 * * *" # 22:17 UTC = 06:17 next day in Australia/Perth (UTC+8)
+  workflow_dispatch: # allow manual runs from the Actions tab
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Call ping_heartbeat
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          # --fail-with-body: non-zero exit on any HTTP >= 400, but still print
+          # the response body so failures are diagnosable from the run log.
+          # The key travels in the apikey header only, never in the URL or output.
+          curl --fail-with-body --silent --show-error \
+            --retry 5 --retry-delay 10 --retry-all-errors --max-time 30 \
+            -X POST "$SUPABASE_URL/rest/v1/rpc/ping_heartbeat" \
+            -H "apikey: $SUPABASE_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{}'
+          echo

@@ -29,3 +29,12 @@ Run the 6-phase discussion using sub-agents to deeply understand this catering o
 ```
 
 Begin Phase 1 immediately. Do not wait.
+
+## Infrastructure — do not remove
+
+**Supabase heartbeat.** `.github/workflows/supabase-heartbeat.yml` runs daily and calls
+`public.ping_heartbeat()` (see `web/scripts/migration-v4-heartbeat.sql`) on the AI_DEV
+project (`qcnzmklnascmhivsjyqz`). Free-tier Supabase projects pause after ~7 days without
+activity, which takes the whole app down — this has already happened once. Do not delete
+the workflow, the `public.heartbeat` table, or the `ping_heartbeat` function, and do not
+"clean up" the table because it looks unused. It is load-bearing.
