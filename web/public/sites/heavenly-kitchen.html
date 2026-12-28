@@ -1124,6 +1124,15 @@ section {
   line-height: 1.5;
 }
 
+/* The links above render ~19px tall, well under the 44px minimum tap target.
+   Pad the hit box out to ~45px and cancel it again with a negative margin, so
+   the touch area grows without shifting the visual layout by a pixel. */
+.booking-contact-text a {
+  display: inline-block;
+  padding: 0.8rem 0;
+  margin: -0.8rem 0;
+}
+
 .booking-contact-text a:hover { color: var(--gold); }
 
 .booking-form {
@@ -1268,7 +1277,11 @@ footer {
   text-decoration: none;
   font-size: 0.9rem;
   font-weight: 200;
-  margin-bottom: 0.8rem;
+  /* Vertical padding replaces the old 0.8rem margin so each stacked link is a
+     ~44px tap target. Boxes sit flush rather than overlapping, which keeps
+     taps near a boundary landing on the link the user actually aimed at. */
+  padding: 0.7rem 0;
+  margin-bottom: 0;
   transition: color 0.3s ease;
 }
 
@@ -1376,6 +1389,11 @@ footer {
   .menu-item:nth-child(2n) { border-right: none; }
   .menu-item { border-right: none !important; }
   .booking-form { padding: 2rem 1.5rem; }
+  /* iOS Safari zooms the viewport when a focused field is under 16px.
+     Desktop keeps the smaller 0.9rem set further up. */
+  .form-group input,
+  .form-group select,
+  .form-group textarea { font-size: 1rem; }
   .cursor-dot, .cursor-ring { display: none; }
 }
 
@@ -1716,6 +1734,16 @@ footer {
 
       <div class="booking-contact-item">
         <div class="booking-contact-icon">
+          <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6A19.79 19.79 0 012.12 4.18 2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>
+        </div>
+        <div class="booking-contact-text">
+          <span>Phone</span>
+          <a href="tel:+61423493724">+61 423 493 724</a>
+        </div>
+      </div>
+
+      <div class="booking-contact-item">
+        <div class="booking-contact-icon">
           <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
         </div>
         <div class="booking-contact-text">
@@ -1822,6 +1850,7 @@ footer {
     </div>
     <div class="footer-col">
       <h4>Contact</h4>
+      <a href="tel:+61423493724">+61 423 493 724</a>
       <a href="mailto:consolante089@gmail.com">Email Us</a>
       <a href="#booking">Book Online</a>
       <a href="https://instagram.com/heav.enly_kitchen" target="_blank" rel="noopener">Instagram</a>

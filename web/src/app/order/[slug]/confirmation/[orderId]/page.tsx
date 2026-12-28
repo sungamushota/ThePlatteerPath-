@@ -197,7 +197,9 @@ export default async function OrderConfirmationPage({
           {order.operators.phone && (
             <p className="text-sm text-stone-500">
               Questions? Contact {order.operators.business_name}:{' '}
-              <a href={`tel:${order.operators.phone}`} className="text-gold-600 hover:underline">
+              {/* Strip spacing from the href so the dial target stays a valid
+                  tel: URI, while the readable formatting is kept on screen. */}
+              <a href={`tel:${order.operators.phone.replace(/[^+\d]/g, '')}`} className="text-gold-600 hover:underline">
                 {order.operators.phone}
               </a>
             </p>
