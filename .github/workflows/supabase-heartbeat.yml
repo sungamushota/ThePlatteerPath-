@@ -1,15 +1,22 @@
 name: Supabase heartbeat
 
-# Free-tier Supabase projects pause after ~7 days without activity.
-# This writes to public.heartbeat once a day so the project stays active.
+# Two independent clocks are being held off here:
+#
+#  1. Supabase pauses a free-tier project after ~7 days without activity.
+#     -> the `ping` job writes to public.heartbeat every day.
+#  2. GitHub disables scheduled workflows in PUBLIC repos after 60 days with
+#     no repository activity (this repo is public, and it has already happened
+#     once: supabase-keepalive.yml was found in state `disabled_inactivity`).
+#     -> the `repo-activity` job commits a timestamp once a week.
+#
+# A read is not enough for (1). The old supabase-keepalive.yml issued only a
+# GET; its runs were green daily through 2026-11-22 and the project paused
+# anyway. This one writes.
+#
+# The two jobs are deliberately independent: a Supabase outage must not also
+# stop the repo activity that keeps the schedule alive.
+#
 # DO NOT REMOVE — see CLAUDE.md and web/scripts/migration-v4-heartbeat.sql.
-#
-# Replaces supabase-keepalive.yml, which only issued a read. Its runs were
-# green daily up to 2026-11-22 and the project paused anyway, so a read does
-# not count as activity. This one writes.
-#
-# SUPABASE_ANON_KEY is the publishable key — safe for CI, never the
-# service_role key.
 
 on:
   schedule:
@@ -19,9 +26,11 @@ on:
 permissions: {}
 
 jobs:
+  # ---------------------------------------------------------------- clock 1
   ping:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions: {} # needs no repo access at all
     steps:
       - name: Call ping_heartbeat
         env:
@@ -31,6 +40,7 @@ jobs:
           # --fail-with-body: non-zero exit on any HTTP >= 400, but still print
           # the response body so failures are diagnosable from the run log.
           # The key travels in the apikey header only, never in the URL or output.
+          # SUPABASE_ANON_KEY is the publishable key, never the service_role key.
           curl --fail-with-body --silent --show-error \
             --retry 5 --retry-delay 10 --retry-all-errors --max-time 30 \
             -X POST "$SUPABASE_URL/rest/v1/rpc/ping_heartbeat" \
@@ -38,3 +48,36 @@ jobs:
             -H "Content-Type: application/json" \
             -d '{}'
           echo
+
+  # ---------------------------------------------------------------- clock 2
+  repo-activity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # the only job allowed to touch the repo
+    steps:
+      - name: Decide whether a commit is due
+        id: due
+        run: |
+          # Weekly is ample against a 60-day window and keeps the log readable.
+          # Manual runs always commit so the path can be tested on demand.
+          if [ "$(date -u +%u)" = "1" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "commit=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "commit=false" >> "$GITHUB_OUTPUT"
+            echo "Not due today; repo activity is weekly on Mondays."
+          fi
+
+      - name: Check out repository
+        if: steps.due.outputs.commit == 'true'
+        uses: actions/checkout@v5
+
+      - name: Commit timestamp
+        if: steps.due.outputs.commit == 'true'
+        run: |
+          date -u +"%Y-%m-%dT%H:%M:%SZ" > .github/last-heartbeat.txt
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/last-heartbeat.txt
+          git commit -m "chore: weekly repo activity $(date -u +%Y-%m-%d)"
+          git push
