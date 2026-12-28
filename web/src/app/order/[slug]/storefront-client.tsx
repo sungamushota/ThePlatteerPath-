@@ -680,7 +680,8 @@ export function StorefrontClient({
                       >
                         <button
                           onClick={(e) => { e.stopPropagation(); updateQuantity(item.id, -1) }}
-                          className="flex h-7 w-7 items-center justify-center rounded-full bg-white shadow-sm hover:bg-stone-50 active:scale-90 transition-transform"
+                          aria-label={`Remove one ${item.name}`}
+                          className="flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-sm hover:bg-stone-50 active:scale-90 transition-transform"
                         >
                           <Minus className="h-3.5 w-3.5" />
                         </button>
@@ -694,7 +695,8 @@ export function StorefrontClient({
                         </motion.span>
                         <button
                           onClick={(e) => { e.stopPropagation(); updateQuantity(item.id, 1) }}
-                          className="flex h-7 w-7 items-center justify-center rounded-full bg-white shadow-sm hover:bg-stone-50 active:scale-90 transition-transform"
+                          aria-label={`Add one ${item.name}`}
+                          className="flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-sm hover:bg-stone-50 active:scale-90 transition-transform"
                         >
                           <Plus className="h-3.5 w-3.5" />
                         </button>
@@ -707,7 +709,9 @@ export function StorefrontClient({
                         exit={{ opacity: 0, scale: 0.9 }}
                         whileTap={{ scale: 0.92 }}
                         onClick={(e) => { e.stopPropagation(); addToCart(item) }}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-gold-500 px-4 py-1.5 text-sm font-medium text-white hover:bg-gold-600 transition-colors"
+                        /* min-h-11 keeps this at the 44px minimum tap target —
+                           it is the primary conversion control on the page. */
+                        className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-gold-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-gold-600 transition-colors"
                       >
                         <Plus className="h-3.5 w-3.5" />
                         Add
@@ -730,7 +734,10 @@ export function StorefrontClient({
         >
           <Link
             href={`/book/${operator.slug}`}
-            className="text-sm text-stone-400 hover:text-stone-600 transition-colors"
+            /* inline-flex + min-h-11 lifts this to a 44px tap target. It is the
+               only route to the inquiry form for customers who need the
+               per-person packages priced, so it has to be easy to hit. */
+            className="inline-flex min-h-11 items-center px-2 text-sm text-stone-400 hover:text-stone-600 transition-colors"
           >
             Need something custom? Request a catering quote.
           </Link>
